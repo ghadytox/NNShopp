@@ -1,0 +1,62 @@
+@model NNShop.Models.CartViewModel
+
+@{
+    ViewData["Title"] = "Your cart";
+}
+
+<div class="page-heading">
+    <p class="eyebrow">YOUR ORDER</p>
+    <h1>Shopping cart</h1>
+</div>
+
+@if (TempData["CartMessage"] is string message)
+{
+    <div class="alert alert-info" role="status">@message</div>
+}
+
+@if (Model.Items.Count == 0)
+{
+    <div class="empty-state">
+        <h2>Your cart is empty</h2>
+        <p>Explore the shop and add something you like.</p>
+        <a class="btn btn-dark" asp-controller="Home" asp-action="Index">Browse products</a>
+    </div>
+}
+else
+{
+    <div class="cart-layout">
+        <div class="cart-items">
+            @foreach (var line in Model.Items)
+            {
+                <article class="cart-item">
+                    <div class="cart-item-art" aria-hidden="true">🛍️</div>
+                    <div class="cart-item-info">
+                        <h2>@line.Product.Name</h2>
+                        <p>@line.Product.Price.ToString("C") each · @line.Product.Stock available</p>
+                        <div class="cart-item-actions">
+                            <form asp-action="Update" method="post" class="quantity-form">
+                                <input type="hidden" name="productId" value="@line.Product.Id" />
+                                <label for="quantity-@line.Product.Id">Quantity</label>
+                                <input class="form-control" id="quantity-@line.Product.Id" name="quantity" type="number" min="0" max="@line.Product.Stock" value="@line.Quantity" />
+                                <button class="btn btn-outline-secondary btn-sm" type="submit">Update</button>
+                            </form>
+                            <form asp-action="Remove" method="post">
+                                <input type="hidden" name="productId" value="@line.Product.Id" />
+                                <button class="btn btn-link btn-sm remove-link" type="submit">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                    <strong class="cart-line-total">@line.LineTotal.ToString("C")</strong>
+                </article>
+            }
+        </div>
+
+        <aside class="order-summary">
+            <h2>Order summary</h2>
+            <div class="summary-row"><span>Subtotal</span><strong>@Model.Total.ToString("C")</strong></div>
+            <p class="summary-note">Delivery charges, if applicable, are not included in this demo.</p>
+            <a class="btn btn-dark w-100" asp-controller="Orders" asp-action="Checkout">Continue to checkout</a>
+            <a class="continue-shopping" asp-controller="Home" asp-action="Index">Continue shopping</a>
+        </aside>
+    </div>
+}

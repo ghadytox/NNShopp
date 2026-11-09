@@ -1,0 +1,54 @@
+@model NNShop.Models.CheckoutViewModel
+@using NNShop.Models
+
+@{
+    ViewData["Title"] = "Checkout";
+    var cartLines = ViewBag.CartLines as List<CartLineViewModel> ?? [];
+    var total = cartLines.Sum(line => line.LineTotal);
+}
+
+<div class="page-heading">
+    <p class="eyebrow">ALMOST THERE</p>
+    <h1>Checkout</h1>
+    <p>Enter your contact and delivery details to place the order.</p>
+</div>
+
+<div class="checkout-layout">
+    <form asp-action="Checkout" method="post" class="checkout-form">
+        <div asp-validation-summary="ModelOnly" class="validation-message"></div>
+        <div class="mb-3">
+            <label asp-for="CustomerName" class="form-label"></label>
+            <input asp-for="CustomerName" class="form-control" autocomplete="name" />
+            <span asp-validation-for="CustomerName" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" autocomplete="email" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="DeliveryAddress" class="form-label"></label>
+            <textarea asp-for="DeliveryAddress" class="form-control" rows="3" autocomplete="street-address"></textarea>
+            <span asp-validation-for="DeliveryAddress" class="text-danger"></span>
+        </div>
+        <p class="demo-notice">This demonstration records an order but does not process a real payment.</p>
+        <button class="btn btn-dark btn-lg" type="submit">Place order · @total.ToString("C")</button>
+        <a class="continue-shopping" asp-controller="Cart" asp-action="Index">Back to cart</a>
+    </form>
+
+    <aside class="order-summary">
+        <h2>Order summary</h2>
+        @foreach (var line in cartLines)
+        {
+            <div class="summary-row">
+                <span>@line.Product.Name × @line.Quantity</span>
+                <strong>@line.LineTotal.ToString("C")</strong>
+            </div>
+        }
+        <div class="summary-row summary-total"><span>Total</span><strong>@total.ToString("C")</strong></div>
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

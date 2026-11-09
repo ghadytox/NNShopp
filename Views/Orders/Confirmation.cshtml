@@ -1,0 +1,31 @@
+@model NNShop.Models.ShopOrder
+
+@{
+    ViewData["Title"] = "Order confirmed";
+}
+
+<section class="confirmation-card">
+    <div class="confirmation-icon" aria-hidden="true">✓</div>
+    <p class="eyebrow">ORDER RECEIVED</p>
+    <h1>Thank you, @Model.CustomerName!</h1>
+    <p>Your order has been saved. Keep your order reference for your records.</p>
+    <div class="order-reference">
+        <span>Order reference</span>
+        <strong>@Model.OrderNumber</strong>
+    </div>
+    <div class="confirmation-details">
+        <p><strong>Status:</strong> @Model.Status</p>
+        <p><strong>Date:</strong> @Model.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy, h:mm tt")</p>
+        <p><strong>Total:</strong> @Model.Total.ToString("C")</p>
+        <p><strong>Delivery to:</strong> @Model.DeliveryAddress</p>
+    </div>
+    <h2>Items</h2>
+    @foreach (var item in Model.Items)
+    {
+        <div class="summary-row">
+            <span>@item.ProductName × @item.Quantity</span>
+            <strong>@((item.UnitPrice * item.Quantity).ToString("C"))</strong>
+        </div>
+    }
+    <a class="btn btn-dark mt-4" asp-controller="Home" asp-action="Index">Continue shopping</a>
+</section>

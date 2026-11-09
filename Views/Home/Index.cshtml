@@ -1,0 +1,76 @@
+@model IReadOnlyList<NNShop.Models.Product>
+
+@{
+    ViewData["Title"] = "Shop";
+    var categories = ViewBag.Categories as IReadOnlyList<string> ?? [];
+}
+
+<section class="shop-hero">
+    <p class="eyebrow">NN SHOPP COMPANY LTD</p>
+    <h1>Find something you'll love.</h1>
+    <p>Browse our collection and place your order in just a few steps.</p>
+</section>
+
+@if (TempData["CartMessage"] is string message)
+{
+    <div class="alert alert-info" role="status">@message</div>
+}
+
+<form asp-controller="Home" asp-action="Index" method="get" class="filter-bar">
+    <label class="visually-hidden" for="search">Search products</label>
+    <input class="form-control" id="search" name="search" value="@ViewBag.Search" placeholder="Search products..." />
+    <label class="visually-hidden" for="category">Category</label>
+    <select class="form-select" id="category" name="category">
+        <option value="">All categories</option>
+        @foreach (var category in categories)
+        {
+            <option value="@category" selected="@(ViewBag.Category as string == category)">@category</option>
+        }
+    </select>
+    <button class="btn btn-dark" type="submit">Search</button>
+    <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Clear</a>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <h2>No products found</h2>
+        <p>Try a different search or category.</p>
+    </div>
+}
+else
+{
+    <div class="product-grid">
+        @foreach (var product in Model)
+        {
+            <article class="product-card">
+                <div class="product-art" aria-hidden="true">@GetProductIcon(product.Category)</div>
+                <div class="product-card-body">
+                    <span class="product-category">@product.Category</span>
+                    <h2>@product.Name</h2>
+                    <p class="product-description">@product.Description</p>
+                    <div class="product-card-footer">
+                        <div>
+                            <strong class="product-price">@product.Price.ToString("C")</strong>
+                            <span class="stock-label">@(product.Stock > 0 ? $"{product.Stock} in stock" : "Out of stock")</span>
+                        </div>
+                        <form asp-controller="Cart" asp-action="Add" method="post">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <button class="btn btn-dark" type="submit" disabled="@(product.Stock == 0)">Add to cart</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}
+
+@functions {
+    private static string GetProductIcon(string category) => category switch
+    {
+        "Accessories" => "🎒",
+        "Electronics" => "🎧",
+        "Clothing" => "👕",
+        _ => "🏠"
+    };
+}

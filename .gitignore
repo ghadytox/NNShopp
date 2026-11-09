@@ -1,0 +1,16 @@
+## Build output
+bin/
+obj/
+
+## Local IDE files
+.vs/
+.vscode/
+
+## Local database and SQLite files
+*.db
+*.db-shm
+*.db-wal
+
+## User-specific files
+*.user
+*.suo
