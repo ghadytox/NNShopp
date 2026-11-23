@@ -1,10 +1,10 @@
-# NN SHOPP COMPANY LTD
+# NN SHOP COMPANY LTD
 
-An ASP.NET Core MVC demonstration storefront for browsing products, managing a shopping cart, and placing orders.
+A database-backed Windows Forms desktop application for browsing products, managing a shopping cart, placing orders, and maintaining a product catalogue. The application follows an MVC-style separation: Forms are the views, `ShopController` coordinates user actions, and the EF Core models/context provide the data layer.
 
 ## Requirements
 
-- .NET 10 SDK
+- Windows with the .NET 10 SDK
 
 ## Run locally
 
@@ -15,25 +15,25 @@ dotnet restore
 dotnet run
 ```
 
-Open the local address printed by `dotnet run`. The application creates `nnshop.db` and adds sample products on its first run. The database is local and is excluded from Git.
+The application creates `nnshop.db` beside the executable and seeds the catalogue with sample products on first run. The local SQLite database is excluded from Git.
 
 ## Included functionality
 
 - Product catalogue with search and category filtering
-- Session-based shopping cart with quantity changes and removal
-- Checkout form with server-side validation
-- SQLite persistence for products and orders
-- Stock validation and stock reduction when an order is placed
-- Order confirmation with a reference number
+- SQLite persistence through Entity Framework Core
+- Shopping cart with quantity changes, removal, and stock validation
+- Checkout form with customer and delivery validation
+- Transactional order creation with stock reduction
+- Order history and order detail display
+- Product administration with create, edit, and delete operations
 
-## Project documentation
+## MVC structure
 
-The functional requirements document is included as [NN_SHOPP_Functional_Requirements.pdf](./NN_SHOPP_Functional_Requirements.pdf).
-
-## Demo limitations
-
-This is a class-project starter, not a production shop. It has no customer accounts, staff/admin screens, online payment processing, delivery integration, or automated email. The catalogue is seeded with sample products. Confirm the currency, product catalogue, and Lab 2 assignment requirements before treating this as the final submission.
+- `Models/` contains products, carts, checkout data, and orders.
+- `Views/` contains the Windows Forms screens.
+- `Controllers/ShopController.cs` coordinates view actions and database operations.
+- `Data/` contains the EF Core context and database initializer.
 
 ## Push to GitHub
 
-After Git is installed and a personal GitHub repository has been created, open PowerShell in this directory and follow GitHub's instructions to add that repository as the `origin` remote. Review the files before pushing; do not commit credentials, private customer data, or the local database file.
+After creating a personal GitHub repository, add it as the `origin` remote and push the project using GitHub's instructions. Review the files before pushing; do not commit credentials, private customer data, or the local database file.
