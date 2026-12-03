@@ -1,0 +1,39 @@
+@model IReadOnlyList<NNShop.Models.Product>
+@{ 
+	ViewData["Title"] = "Product Management";
+	var categories = ViewBag.Categories as IReadOnlyList<string> ?? [];
+}
+<div class="page-heading">
+	<h1>Product Management</h1>
+	<p>Search, update, and manage the products available in the shop.</p>
+</div>
+<div class="d-flex gap-2 mb-3">
+	<a class="btn btn-dark" asp-action="Create">Add Product</a>
+	<a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">View shop</a>
+</div>
+@if (TempData["SuccessMessage"] is string message) { <div class="alert alert-success" role="status">@message</div> }
+@if (TempData["ErrorMessage"] is string errorMessage) { <div class="alert alert-danger" role="alert">@errorMessage</div> }
+<form asp-action="Index" method="get" class="filter-bar">
+	<label class="visually-hidden" for="search">Search products</label>
+	<input class="form-control" id="search" name="search" value="@ViewBag.Search" placeholder="Search products..." />
+	<label class="visually-hidden" for="category">Category</label>
+	<select class="form-select" id="category" name="category">
+		<option value="">All categories</option>
+		@foreach (var category in categories)
+		{
+			<option value="@category" selected="@(ViewBag.Category as string == category)">@category</option>
+		}
+	</select>
+	<button class="btn btn-dark" type="submit">Filter</button>
+	<a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+</form>
+@if (Model.Count == 0)
+{
+	<div class="empty-state"><h2>No products found</h2><p>Try a different search or category.</p></div>
+}
+else
+{
+<table class="table"><thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead><tbody>
+@foreach (var product in Model) { <tr><td>@product.Name</td><td>@product.Category</td><td>@product.Price.ToString("C")</td><td>@product.Stock</td><td><a asp-action="Details" asp-route-id="@product.Id">View</a> <a asp-action="Edit" asp-route-id="@product.Id">Edit</a> <a asp-action="Delete" asp-route-id="@product.Id">Delete</a></td></tr> }
+</tbody></table>
+}

@@ -1,0 +1,7 @@
+@model NNShop.Models.Product
+@{ ViewData["Title"] = "Product Form"; }
+<h1>@ViewData["Title"]</h1><div asp-validation-summary="All" class="text-danger"></div><form method="post"><input asp-for="Id" type="hidden" /><div class="mb-3"><label asp-for="Name"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div><div class="mb-3"><label asp-for="Description"></label><textarea asp-for="Description" class="form-control"></textarea><span asp-validation-for="Description" class="text-danger"></span></div><div class="mb-3"><label asp-for="Category"></label><input asp-for="Category" class="form-control" /><span asp-validation-for="Category" class="text-danger"></span></div><div class="mb-3"><label asp-for="Price"></label><input asp-for="Price" class="form-control" /><span asp-validation-for="Price" class="text-danger"></span></div><div class="mb-3"><label asp-for="Stock"></label><input asp-for="Stock" class="form-control" /><span asp-validation-for="Stock" class="text-danger"></span></div><button class="btn btn-dark" type="submit">Save Product</button> <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a></form>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

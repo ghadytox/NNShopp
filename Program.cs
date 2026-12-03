@@ -1,26 +1,45 @@
 using Microsoft.EntityFrameworkCore;
-using NNShop.Controllers;
 using NNShop.Data;
-using NNShop.Views;
+using NNShop.Services;
 
-namespace NNShop;
+var builder = WebApplication.CreateBuilder(args);
 
-internal static class Program
+builder.Services.AddControllersWithViews();
+builder.Services.AddDbContext<ShopDbContext>(options =>
+    options.UseMySql(
+        builder.Configuration.GetConnectionString("ShopDatabase"),
+        ServerVersion.AutoDetect(builder.Configuration.GetConnectionString("ShopDatabase"))));
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
 {
-    [STAThread]
-    private static void Main()
-    {
-        ApplicationConfiguration.Initialize();
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+});
+builder.Services.AddScoped<CartService>();
 
-        var databasePath = Path.Combine(AppContext.BaseDirectory, "nnshop.db");
-        var options = new DbContextOptionsBuilder<ShopDbContext>()
-            .UseSqlite($"Data Source={databasePath}")
-            .Options;
+var app = builder.Build();
 
-        using var database = new ShopDbContext(options);
-        DatabaseInitializer.Initialize(database);
-
-        var controller = new ShopController(database);
-        Application.Run(new MainForm(controller));
-    }
+using (var scope = app.Services.CreateScope())
+{
+    var database = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
+    DatabaseInitializer.Initialize(database);
 }
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseRouting();
+app.UseSession();
+app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.Run();

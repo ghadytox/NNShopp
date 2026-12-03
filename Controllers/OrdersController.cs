@@ -10,6 +10,95 @@ namespace NNShop.Controllers;
 [AutoValidateAntiforgeryToken]
 public class OrdersController(ShopDbContext database, CartService cartService) : Controller
 {
+    private static readonly string[] OrderStatuses = ["Placed", "Processing", "Dispatched", "Completed", "Cancelled"];
+
+    [HttpGet]
+    public async Task<IActionResult> Index()
+    {
+        var orders = await database.Orders
+            .AsNoTracking()
+            .OrderByDescending(order => order.CreatedAtUtc)
+            .ToListAsync();
+        return View(orders);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Details(int id)
+    {
+        var order = await database.Orders
+            .AsNoTracking()
+            .Include(savedOrder => savedOrder.Items)
+            .SingleOrDefaultAsync(savedOrder => savedOrder.Id == id);
+        return order is null ? NotFound() : View(order);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var order = await database.Orders.AsNoTracking().SingleOrDefaultAsync(savedOrder => savedOrder.Id == id);
+        if (order is null)
+        {
+            return NotFound();
+        }
+
+        ViewBag.OrderStatuses = OrderStatuses;
+        return View(new OrderStatusViewModel
+        {
+            Id = order.Id,
+            OrderNumber = order.OrderNumber,
+            Status = order.Status
+        });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Edit(OrderStatusViewModel model)
+    {
+        if (!OrderStatuses.Contains(model.Status, StringComparer.Ordinal))
+        {
+            ModelState.AddModelError(nameof(model.Status), "Select a valid order status.");
+        }
+
+        var order = await database.Orders.FindAsync(model.Id);
+        if (order is null)
+        {
+            return NotFound();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            model.OrderNumber = order.OrderNumber;
+            ViewBag.OrderStatuses = OrderStatuses;
+            return View(model);
+        }
+
+        order.Status = model.Status;
+        await database.SaveChangesAsync();
+        TempData["SuccessMessage"] = $"Order {order.OrderNumber} was updated successfully.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var order = await database.Orders.AsNoTracking().SingleOrDefaultAsync(savedOrder => savedOrder.Id == id);
+        return order is null ? NotFound() : View(order);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var order = await database.Orders.FindAsync(id);
+        if (order is null)
+        {
+            return NotFound();
+        }
+
+        database.Orders.Remove(order);
+        await database.SaveChangesAsync();
+        TempData["SuccessMessage"] = $"Order {order.OrderNumber} was deleted.";
+        return RedirectToAction(nameof(Index));
+    }
+
     [HttpGet]
     public async Task<IActionResult> Checkout()
     {

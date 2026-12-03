@@ -19,6 +19,12 @@ public class ShopDbContext(DbContextOptions<ShopDbContext> options) : DbContext(
             .WithOne(item => item.ShopOrder)
             .HasForeignKey(item => item.ShopOrderId)
             .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<ShopOrderItem>()
+            .HasOne(item => item.Product)
+            .WithMany()
+            .HasForeignKey(item => item.ProductId)
+            .OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<ShopOrder>().HasIndex(order => order.OrderNumber).IsUnique();
+        modelBuilder.Entity<Product>().HasIndex(product => product.Category);
     }
 }
